@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Task Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef2f7;--surface:#ffffff;--ink:#14213d;--muted:#5d6b82;--line:#d5dce8;
+  --done:#1f5eff;--pending:#e8523f;--done-ink:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1624;--surface:#182236;--ink:#eaf0fb;--muted:#98a6bf;--line:#2a3750;
+    --done:#4f86ff;--pending:#f0705f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1624;--surface:#182236;--ink:#eaf0fb;--muted:#98a6bf;--line:#2a3750;
+  --done:#4f86ff;--pending:#f0705f;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Mukta","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.45}
+main{max-width:620px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:2rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
+.date{color:var(--muted);margin:0 0 22px}
+
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bar{display:flex;height:58px;border-radius:8px;overflow:hidden;background:var(--pending)}
+.bar .fill{background:var(--done);width:0;transition:width .45s ease}
+.legend{display:flex;justify-content:space-between;margin-top:12px;font-weight:600}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.legend .d i{background:var(--done)}.legend .p i{background:var(--pending)}
+.legend b{font-size:1.5rem;font-weight:800}
+.msg{margin:10px 0 0;color:var(--muted);min-height:1.4em}
+
+ul{list-style:none;margin:22px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li label{flex:1;display:flex;align-items:center;gap:14px;cursor:pointer;min-width:0}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;flex:none;margin:0;border:2px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer;display:grid;place-content:center}
+input[type=checkbox]:checked{background:var(--done);border-color:var(--done)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li.done .t{color:var(--muted);text-decoration:line-through}
+.t{overflow-wrap:anywhere}
+.del{border:0;background:none;color:var(--muted);font:inherit;font-size:1.3rem;line-height:1;cursor:pointer;padding:6px 8px;border-radius:6px}
+.del:hover{color:var(--pending)}
+:focus-visible{outline:3px solid var(--done);outline-offset:2px}
+.empty{padding:22px 16px;color:var(--muted);text-align:center}
+
+form{display:flex;gap:10px;margin-top:18px}
+form input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;background:var(--done);color:var(--done-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:.95rem}
+@media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Daily Task Tracker</h1>
+  <p class="date" id="date"></p>
+
+  <section class="meter" aria-label="Progress">
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="fill" id="fill"></div></div>
+    <div class="legend">
+      <span class="d"><i></i>DONE <b id="pd">0%</b></span>
+      <span class="p"><i></i>PENDING <b id="pp">100%</b></span>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <ul id="list"></ul>
+
+  <form id="add">
+    <input id="new" type="text" placeholder="Add a task, e.g. Read for 20 minutes" maxlength="120" autocomplete="off" aria-label="New task">
+    <button class="btn" type="submit">Add task</button>
+  </form>
+
+  <div class="foot">
+    <span id="count"></span>
+    <button class="btn ghost" id="reset" type="button">Start a new day</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  var KEY="daily-tracker-v1";
+  var defaults=["Meditation for 30 minutes","Practise English vocabulary for 30 mins","Typing practice for 30 mins","GK","IQ","संविधान"];
+  var state=null;
+
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+  function fresh(){return {day:today(),tasks:defaults.map(function(t,i){return {id:i+1,text:t,done:false};}),next:defaults.length+1};}
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.tasks))return s;}}catch(e){}
+    return fresh();
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+  state=load();
+  if(state.day!==today()){ // new calendar day: keep the task list, clear the ticks
+    state.tasks.forEach(function(t){t.done=false;});
+    state.day=today();save();
+  }
+
+  var $=function(id){return document.getElementById(id);};
+  $("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  function render(){
+    var list=$("list");list.innerHTML="";
+    if(!state.tasks.length){
+      var e=document.createElement("li");e.className="empty";e.textContent="No tasks yet. Add your first task below.";list.appendChild(e);
+    }
+    state.tasks.forEach(function(t){
+      var li=document.createElement("li");if(t.done)li.className="done";
+      var lab=document.createElement("label");
+      var cb=document.createElement("input");cb.type="checkbox";cb.checked=t.done;
+      cb.addEventListener("change",function(){t.done=cb.checked;save();render();});
+      var sp=document.createElement("span");sp.className="t";sp.textContent=t.text;
+      lab.appendChild(cb);lab.appendChild(sp);
+      var del=document.createElement("button");del.className="del";del.type="button";del.textContent="×";
+      del.setAttribute("aria-label","Delete task: "+t.text);
+      del.addEventListener("click",function(){state.tasks=state.tasks.filter(function(x){return x.id!==t.id;});save();render();});
+      li.appendChild(lab);li.appendChild(del);list.appendChild(li);
+    });
+    var total=state.tasks.length,done=state.tasks.filter(function(t){return t.done;}).length;
+    var pct=total?Math.round(done/total*100):0;
+    $("fill").style.width=pct+"%";
+    $("bar").setAttribute("aria-valuenow",pct);
+    $("pd").textContent=pct+"%";
+    $("pp").textContent=(total?100-pct:0)+"%";
+    $("count").textContent=done+" of "+total+" tasks done";
+    $("msg").textContent=!total?"":pct===100?"All tasks done. Well done today!":pct>=50?"More than halfway there. Keep going.":done?"Good start. Pick the next one.":"Tick a task when you finish it.";
+  }
+
+  $("add").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var v=$("new").value.trim();if(!v)return;
+    state.tasks.push({id:state.next++,text:v,done:false});
+    $("new").value="";save();render();
+  });
+  $("reset").addEventListener("click",function(){
+    state.tasks.forEach(function(t){t.done=false;});state.day=today();save();render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
