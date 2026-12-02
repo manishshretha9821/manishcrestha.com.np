@@ -141,6 +141,23 @@ function oldLocal(){
   try{ const raw = localStorage.getItem(OLD_KEY); if(raw){ const s = JSON.parse(raw); if(s && Array.isArray(s.tasks)) return s; } }catch(e){}
   return null;
 }
+function mergeOld(uid){
+  // one-time per device: add tasks that exist only in this browser's old local list
+  try{
+    const flag="merged-"+uid;
+    if(localStorage.getItem(flag)) return false;
+    const old=oldLocal();
+    localStorage.setItem(flag,"1");
+    if(!old) return false;
+    const have=new Set(state.tasks.map(t=>t.text.trim().toLowerCase()));
+    let added=false;
+    old.tasks.forEach(t=>{
+      const k=(t.text||"").trim().toLowerCase();
+      if(k && !have.has(k)){ state.tasks.push({id:state.next++,text:t.text,done:false}); have.add(k); added=true; }
+    });
+    return added;
+  }catch(e){ return false; }
+}
 function save(){
   if(!ref) return;
   setDoc(ref, state).catch(()=>{ $("sync").textContent = "Could not save. Check your connection."; });
@@ -210,6 +227,7 @@ onAuthStateChanged(auth, user=>{
     if(snap.exists()){
       state = snap.data();
       newDayCheck();
+      if(mergeOld(user.uid)) save();
       render();
     } else {
       // first time on this account: import old local tasks if present, else defaults
