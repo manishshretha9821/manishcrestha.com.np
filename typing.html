@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preeti practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef1f5;--panel:#fbfcfd;--ink:#14213d;--muted:#5b6785;--line:#cfd6e4;
+  --blue:#003893;--crimson:#c4122f;--ok:#0f7a4d;--capbg:#ffffff;--capedge:#b9c3d8;
+  --ui:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --pre:'PreetiUser','Preeti','Kantipur',sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0d1424;--panel:#141d33;--ink:#e8ecf6;--muted:#93a0bf;--line:#2a3657;
+    --blue:#8fb0ff;--crimson:#ff6b81;--ok:#4cd39a;--capbg:#1c2744;--capedge:#33426b;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0d1424;--panel:#141d33;--ink:#e8ecf6;--muted:#93a0bf;--line:#2a3657;
+  --blue:#8fb0ff;--crimson:#ff6b81;--ok:#4cd39a;--capbg:#1c2744;--capedge:#33426b;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--ui);min-height:100vh}
+main{max-width:680px;margin:0 auto;padding:20px 18px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:1.25rem;font-weight:700;margin:0;letter-spacing:-.01em}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 .875rem var(--ui);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+button,.btn{font:600 .9rem var(--ui);border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+:focus-visible{outline:3px solid var(--crimson);outline-offset:2px}
+.banner{display:none;margin:0 0 16px;padding:12px 14px;border:1.5px solid var(--crimson);border-radius:10px;background:var(--panel);font-size:.9rem}
+.banner.show{display:block}
+.banner p{margin:0 0 8px}
+.file{position:relative;display:inline-block;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid var(--crimson);outline-offset:2px}
+.progress{display:flex;gap:3px;margin-bottom:6px}
+.progress i{flex:1;height:6px;border-radius:2px;background:var(--line)}
+.progress i.c{background:var(--ok)}
+.progress i.m{background:var(--crimson)}
+.progress i.now{background:var(--blue)}
+.count{font-size:.85rem;color:var(--muted);margin:0 0 14px;display:flex;justify-content:space-between}
+.spec{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:26px 18px 18px;text-align:center;overflow:hidden;transition:border-color .2s}
+.spec::before{content:"";position:absolute;left:0;right:0;top:24px;height:152px;pointer-events:none;
+  background:
+    linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,
+    linear-gradient(var(--line),var(--line)) 0 38%/100% 1px no-repeat,
+    linear-gradient(var(--crimson),var(--crimson)) 0 76%/100% 1px no-repeat,
+    linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;opacity:.75}
+.glyph{position:relative;height:152px;display:flex;align-items:center;justify-content:center;font-family:var(--pre);font-size:clamp(5.5rem,24vw,8.5rem);line-height:1;color:var(--ink);white-space:nowrap}
+.glyph.q{font-family:var(--ui);color:var(--muted);font-weight:400}
+.keys{min-height:50px;margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;visibility:hidden}
+.keys.on{visibility:visible}
+.step{display:inline-flex;gap:4px;align-items:center}
+.then{font-size:.8rem;color:var(--muted);margin:0 2px}
+kbd{font:600 .95rem var(--ui);min-width:32px;height:34px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;background:var(--capbg);color:var(--ink);border:1.5px solid var(--capedge);border-bottom-width:3.5px;border-radius:7px}
+kbd.wide{background:var(--blue);border-color:var(--blue);color:var(--paper);padding:0 12px}
+.spec.ok{border-color:var(--ok)}
+.spec.ok .glyph{color:var(--ok)}
+@media (prefers-reduced-motion:no-preference){
+  .spec.bad{animation:shake .28s}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+}
+.spec.bad{border-color:var(--crimson)}
+.field{margin-top:16px}
+#ans{width:100%;font:400 2.2rem/1.2 var(--pre);padding:10px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:center}
+#ans::placeholder{font:400 1rem var(--ui);color:var(--muted)}
+#ans:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tip{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+#done{display:none}
+#done h2{font-size:1.6rem;margin:6px 0 4px;letter-spacing:-.01em}
+#done p{margin:0 0 14px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.chips li{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+.chips b{display:block;font:400 2rem/1.3 var(--pre);font-weight:400}
+.chips span{font-size:.8rem;color:var(--muted)}
+footer{margin-top:28px;padding-top:14px;border-top:1.5px solid var(--line);font-size:.85rem;color:var(--muted);display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Preeti special characters</h1>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Practice mode">
+        <button id="mGlyph" aria-pressed="true">From glyph</button>
+        <button id="mCode" aria-pressed="false">From code</button>
+      </div>
+      <button id="reshuffle">Shuffle again</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <p>Preeti isn’t installed on this device, so the glyphs show as plain symbols. Load your Preeti font file once and this browser will keep it.</p>
+    <label class="btn file primary">Load Preeti font file<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label>
+  </div>
+
+  <section id="card" aria-live="polite">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <p class="count"><span id="count"></span><span id="mode"></span></p>
+    <div class="spec" id="spec">
+      <div class="glyph" id="glyph"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="field">
+      <input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the character here" placeholder="Type here">
+    </div>
+    <div class="actions">
+      <button id="hint">Show code</button>
+      <button id="skip">Skip</button>
+    </div>
+    <p class="tip">Hold Alt, type the digits on the number pad, then release. Enter shows the code; press it again to skip.</p>
+  </section>
+
+  <section id="done">
+    <h2 id="doneTitle"></h2>
+    <p id="doneSub"></p>
+    <ul class="chips" id="chips"></ul>
+    <div class="actions">
+      <button class="primary" id="again">Shuffle all again</button>
+      <button id="drill">Drill missed</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>Practice order is reshuffled on every start.</span>
+    <label class="btn file">Change font file<input type="file" id="fontFile2" accept=".ttf,.otf,.woff,.woff2"></label>
+  </footer>
+</main>
+
+<script>
+const CHARS=["„","…","Ú","æ","Æ","–","˜","±","Ö","÷","6«","Ü","Û","Ù","§","Ë","Í","Î","Ý","ª","¶","‹","•","°","›","‰","ç","ˆ","£","¥","Ø","å","ß","Ì","¿","Å"];
+const CP1252={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+const altCode=c=>{const p=c.codePointAt(0);return CP1252[p]||p};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function keysHTML(t){
+  return [...t].map(c=>{
+    const n=altCode(c);
+    if(n<128)return `<span class="step"><kbd>${esc(c)}</kbd></span>`;
+    const d=String(n).padStart(4,"0");
+    return `<span class="step"><kbd class="wide">Alt</kbd>${[...d].map(x=>`<kbd>${x}</kbd>`).join("")}</span>`;
+  }).join('<span class="then">then</span>');
+}
+function rand(n){const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let order=[],idx=0,res=[],mode="glyph",hinted=false,missed=false,locked=false;
+
+function start(list){order=shuffle(list);idx=0;res=order.map(()=>0);$("done").style.display="none";$("card").style.display="block";show()}
+
+function show(){
+  if(idx>=order.length)return finish();
+  const t=order[idx];
+  hinted=false;missed=false;locked=false;
+  const spec=$("spec");spec.className="spec";
+  const g=$("glyph");
+  if(mode==="glyph"){g.textContent=t;g.className="glyph"}else{g.textContent="?";g.className="glyph q"}
+  const k=$("keys");k.innerHTML=keysHTML(t);k.classList.toggle("on",mode==="code");
+  $("hint").textContent=mode==="code"?"Show glyph":"Show code";
+  $("ans").value="";
+  $("count").textContent=`${idx+1} of ${order.length}`;
+  $("mode").textContent=mode==="glyph"?"Type the glyph shown":"Type the glyph for this code";
+  $("progress").innerHTML=order.map((_,i)=>`<i class="${i===idx?"now":res[i]===1?"c":res[i]===2?"m":""}"></i>`).join("");
+  $("ans").focus({preventScroll:true});
+}
+function reveal(){$("glyph").textContent=order[idx];$("glyph").className="glyph";$("keys").classList.add("on")}
+function good(){
+  locked=true;res[idx]=(missed||hinted)?2:1;
+  reveal();$("spec").classList.add("ok");
+  setTimeout(()=>{idx++;show()},mode==="code"?900:550);
+}
+function bad(){
+  missed=true;const s=$("spec");s.classList.remove("bad");void s.offsetWidth;s.classList.add("bad");
+  $("ans").value="";
+}
+function onInput(){
+  if(locked)return;
+  const t=order[idx],v=$("ans").value;
+  if(v===t)good();
+  else if([...v].length>=[...t].length)bad();
+}
+function hint(){
+  if(locked)return;
+  hinted=true;reveal();$("ans").focus();
+}
+function skip(){
+  if(locked)return;
+  locked=true;res[idx]=2;reveal();$("spec").classList.add("bad");
+  setTimeout(()=>{idx++;show()},1200);
+}
+function finish(){
+  $("card").style.display="none";$("done").style.display="block";
+  const clean=res.filter(r=>r===1).length,miss=order.filter((_,i)=>res[i]===2);
+  $("doneTitle").textContent=miss.length?`${clean} of ${order.length} on the first try`:`All ${order.length} on the first try`;
+  $("doneSub").textContent=miss.length?"These ones need another round:":"Nothing to drill. Shuffle for a fresh order.";
+  $("chips").innerHTML=miss.map(t=>`<li><b>${esc(t)}</b><span>${[...t].map(c=>altCode(c)<128?esc(c):"Alt "+String(altCode(c)).padStart(4,"0")).join(" + ")}</span></li>`).join("");
+  $("drill").style.display=miss.length?"inline-block":"none";
+  $("drill").onclick=()=>start(miss);
+}
+function setMode(m){
+  mode=m;$("mGlyph").setAttribute("aria-pressed",m==="glyph");$("mCode").setAttribute("aria-pressed",m==="code");
+  start(CHARS);
+}
+$("mGlyph").onclick=()=>setMode("glyph");
+$("mCode").onclick=()=>setMode("code");
+$("reshuffle").onclick=()=>start(CHARS);
+$("again").onclick=()=>start(CHARS);
+$("hint").onclick=hint;
+$("skip").onclick=skip;
+$("ans").addEventListener("input",onInput);
+$("ans").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(locked)return;hinted?skip():hint()}});
+
+/* Font handling: installed Preeti first, otherwise a font file kept in this browser (IndexedDB) */
+function hasPreeti(){
+  try{
+    const c=document.createElement("canvas").getContext("2d"),s="ÚæÆ…„±Ö÷";
+    c.font="40px monospace";const a=c.measureText(s).width;
+    c.font="40px PreetiUser, Preeti, Kantipur, monospace";return c.measureText(s).width!==a;
+  }catch(e){return true}
+}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("preeti-practice",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("f").objectStore("f").get("font");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbSet(buf){try{const d=await idb();d.transaction("f","readwrite").objectStore("f").put(buf,"font")}catch(e){}}
+async function applyFont(buf){
+  const ff=new FontFace("PreetiUser",buf);await ff.load();document.fonts.add(ff);
+}
+function refreshBanner(){$("banner").classList.toggle("show",!hasPreeti())}
+async function onFile(e){
+  const f=e.target.files[0];if(!f)return;
+  try{const buf=await f.arrayBuffer();await applyFont(buf.slice(0));await idbSet(buf);}catch(err){}
+  refreshBanner();
+}
+$("fontFile").addEventListener("change",onFile);
+$("fontFile2").addEventListener("change",onFile);
+
+(async()=>{
+  const saved=await idbGet();
+  if(saved){try{await applyFont(saved)}catch(e){}}
+  try{await document.fonts.ready}catch(e){}
+  refreshBanner();
+})();
+start(CHARS);
+</script>
+</body>
+</html>
