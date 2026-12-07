@@ -102,7 +102,7 @@ button.ghost{background:transparent;color:var(--muted);border:1px solid var(--li
   <div class="foot">
     <span id="count"></span>
     <span class="right">
-      <button class="btn ghost" id="reset" type="button">Start a new day</button>
+      <button class="btn ghost" id="reset" type="button">Uncheck all</button>
       <button class="btn ghost" id="signout" type="button">Sign out</button>
     </span>
   </div>
@@ -135,37 +135,16 @@ let state = null, ref = null, unsub = null;
 
 const $ = id => document.getElementById(id);
 const today = () => { const d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
-const fresh = () => ({ day: today(), tasks: defaults.map((t,i)=>({id:i+1,text:t,done:false})), next: defaults.length+1 });
+const fresh = () => ({ tasks: defaults.map((t,i)=>({id:i+1,text:t,done:false})), next: defaults.length+1 });
 
 function oldLocal(){
   try{ const raw = localStorage.getItem(OLD_KEY); if(raw){ const s = JSON.parse(raw); if(s && Array.isArray(s.tasks)) return s; } }catch(e){}
   return null;
 }
-function mergeOld(uid){
-  // one-time per device: add tasks that exist only in this browser's old local list
-  try{
-    const flag="merged-"+uid;
-    if(localStorage.getItem(flag)) return false;
-    const old=oldLocal();
-    localStorage.setItem(flag,"1");
-    if(!old) return false;
-    const have=new Set(state.tasks.map(t=>t.text.trim().toLowerCase()));
-    let added=false;
-    old.tasks.forEach(t=>{
-      const k=(t.text||"").trim().toLowerCase();
-      if(k && !have.has(k)){ state.tasks.push({id:state.next++,text:t.text,done:false}); have.add(k); added=true; }
-    });
-    return added;
-  }catch(e){ return false; }
-}
 function save(){
   if(!ref) return;
   setDoc(ref, state).catch(()=>{ $("sync").textContent = "Could not save. Check your connection."; });
 }
-function newDayCheck(){
-  if(state.day !== today()){ state.tasks.forEach(t=>{ t.done = false; }); state.day = today(); save(); }
-}
-
 $("date").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
 function render(){
@@ -204,7 +183,8 @@ $("add").addEventListener("submit", ev=>{
 });
 $("reset").addEventListener("click", ()=>{
   if(!state) return;
-  state.tasks.forEach(t=>{ t.done = false; }); state.day = today(); save(); render();
+  if(!confirm("Mark ALL tasks as not done? Your tasks will stay.")) return;
+  state.tasks.forEach(t=>{ t.done = false; }); save(); render();
 });
 $("signin").addEventListener("click", ()=>{
   signInWithPopup(auth, new GoogleAuthProvider()).catch(e=>{
@@ -226,13 +206,10 @@ onAuthStateChanged(auth, user=>{
   unsub = onSnapshot(ref, snap=>{
     if(snap.exists()){
       state = snap.data();
-      newDayCheck();
-      if(mergeOld(user.uid)) save();
       render();
     } else {
       // first time on this account: import old local tasks if present, else defaults
       state = oldLocal() || fresh();
-      newDayCheck();
       save(); render();
     }
   }, ()=>{ $("sync").textContent = "Could not load tasks. Check Firestore rules and connection."; });
