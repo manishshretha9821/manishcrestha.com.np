@@ -54,10 +54,13 @@ li.done .t{color:var(--muted);text-decoration:line-through}
 .del{border:0;background:none;color:var(--muted);font:inherit;font-size:1.3rem;line-height:1;cursor:pointer;padding:6px 8px;border-radius:6px}
 .del:hover{color:var(--pending)}
 :focus-visible{outline:3px solid var(--done);outline-offset:2px}
+input.tm{flex:none;min-width:0;width:auto;font:inherit;font-size:.9rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+input.tm.empty-time{color:var(--muted)}
+form input.tm{flex:none;min-width:0;padding:12px 10px;font-size:1rem}
 .empty{padding:22px 16px;color:var(--muted);text-align:center}
 
-form{display:flex;gap:10px;margin-top:18px}
-form input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+form input{flex:1;min-width:160px;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 button.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;background:var(--done);color:var(--done-ink);cursor:pointer}
 button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:.95rem}
@@ -96,6 +99,7 @@ button.ghost{background:transparent;color:var(--muted);border:1px solid var(--li
 
   <form id="add">
     <input id="new" type="text" placeholder="Add a task, e.g. Read for 20 minutes" maxlength="120" autocomplete="off" aria-label="New task">
+    <input class="tm" id="newtime" type="time" aria-label="Task time (optional)">
     <button class="btn" type="submit">Add task</button>
   </form>
 
@@ -145,32 +149,28 @@ function save(){
   if(!ref) return;
   setDoc(ref, state).catch(()=>{ $("sync").textContent = "Could not save. Check your connection."; });
 }
-function tick(){
-  const d = new Date();
-  $("date").textContent =
-    d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}) +
-    " \u00b7 " +
-    d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
-}
-tick();
-setInterval(tick, 10000);
+$("date").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
 function render(){
   const list = $("list"); list.innerHTML = "";
   if(!state.tasks.length){
     const e = document.createElement("li"); e.className = "empty"; e.textContent = "No tasks yet. Add your first task below."; list.appendChild(e);
   }
-  state.tasks.forEach(t=>{
+  const view = [...state.tasks].sort((a,b)=>(a.time?0:1)-(b.time?0:1) || (a.time||"").localeCompare(b.time||""));
+  view.forEach(t=>{
     const li = document.createElement("li"); if(t.done) li.className = "done";
     const lab = document.createElement("label");
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = t.done;
     cb.addEventListener("change", ()=>{ t.done = cb.checked; save(); render(); });
     const sp = document.createElement("span"); sp.className = "t"; sp.textContent = t.text;
     lab.appendChild(cb); lab.appendChild(sp);
+    const tm = document.createElement("input"); tm.type = "time"; tm.className = "tm"; tm.value = t.time || "";
+    tm.setAttribute("aria-label","Time for task: "+t.text);
+    tm.addEventListener("change", ()=>{ t.time = tm.value; save(); render(); });
     const del = document.createElement("button"); del.className = "del"; del.type = "button"; del.textContent = "×";
     del.setAttribute("aria-label","Delete task: "+t.text);
     del.addEventListener("click", ()=>{ state.tasks = state.tasks.filter(x=>x.id!==t.id); save(); render(); });
-    li.appendChild(lab); li.appendChild(del); list.appendChild(li);
+    li.appendChild(lab); li.appendChild(tm); li.appendChild(del); list.appendChild(li);
   });
   const total = state.tasks.length, done = state.tasks.filter(t=>t.done).length;
   const pct = total ? Math.round(done/total*100) : 0;
@@ -186,8 +186,8 @@ $("add").addEventListener("submit", ev=>{
   ev.preventDefault();
   if(!state) return;
   const v = $("new").value.trim(); if(!v) return;
-  state.tasks.push({id:state.next++,text:v,done:false});
-  $("new").value = ""; save(); render();
+  state.tasks.push({id:state.next++,text:v,done:false,time:$("newtime").value});
+  $("new").value = ""; $("newtime").value = ""; save(); render();
 });
 $("reset").addEventListener("click", ()=>{
   if(!state) return;
