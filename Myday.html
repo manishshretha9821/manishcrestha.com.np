@@ -145,7 +145,15 @@ function save(){
   if(!ref) return;
   setDoc(ref, state).catch(()=>{ $("sync").textContent = "Could not save. Check your connection."; });
 }
-$("date").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function tick(){
+  const d = new Date();
+  $("date").textContent =
+    d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}) +
+    " \u00b7 " +
+    d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+}
+tick();
+setInterval(tick, 10000);
 
 function render(){
   const list = $("list"); list.innerHTML = "";
